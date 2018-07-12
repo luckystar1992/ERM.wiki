@@ -1,12 +1,126 @@
 ERM    
   --config    
-    ——default.yaml    
+    --data
+      —— filter.yaml
+      —— filter1.yaml
+    --test
+      —— test.yaml
+    ——default.yaml 
+  --data
+    -- data
+    -- raw
+       ——test.html   
   --filters   
+    --__init__.py
+    --__main__.py
   --log    
-  --model    
+  --model  
+    --__init__.py
+    --__main__.py  
   ——utils.py    
 
-default.py
+filter.yaml
+```python
+name: a default text filter yaml
+path: config/data/filter.yaml
+description: a text filter config, most content are regualr rules
+
+# common settings
+log_file: filter_log.txt    #
+raw_dir: data/raw           # raw text directory
+html_file:                  # raw html text file
+data_dir: data/data         # text after processing
+
+# step1: remove html tags, using regular expressions
+re_html:
+    re_cdata: '//<!\[CDATA\[[^>]*//\]\]>'                     # CDATA
+    re_script: '<\s*script[^>]*>[^<]*<\s*/\s*script\s*>'      # script
+    re_style: '<\s*style[^>]*>[^<]*<\s*/\s*style\s*>'         # style
+    re_html: '</?\w+[^>]*>'                                   # html tags
+    re_comment: '<!--[^>]*-->'                                # common comment
+
+# step2: replace html entities by common entities. eg: &gt is `>`
+re_entity:        # html entities list. For more: http://www.w3chtml.com/html/character.html
+  - '&nbsp;'        #   &#160; 空格
+  - '&lt;'          # < &#60; 小于号
+  - '&gt;'          # > &#62; 大于号
+  - '&amp;'         # & &#38; 和
+  - '&quot;'        # " &#34; 引号
+  - '&apos;'        # ' &#39; 撇好
+  - '&cent;'        # ￠ &#162; 分
+  - '&pound;'       # £ &#163; 镑
+  - '&yen;'         # ¥ &#165; 日圆
+  - '&sect;'        # § &#167; 节
+  - '&copy;'        # © &#169; 版权
+  - '&reg;'         # ® &#174; 注册商标
+  - '&times;'       # × &#215; 乘号
+  - '&divide;'      # ÷ &#247;  除号
+  - '<br\s*?/?>'                                       # break line
+#　step3:
+stop_word: stopword.txt     # a custom stop word list (one word per line)
+sensitive_word: senword.txt # a custom sensitive word list (one word per line)
+```
+fitler1.yaml
+```python
+name: filter1
+description: a custom html filter settings yaml file
+path: config/data/filter1.yaml
+
+html_file: test.html
+```
+
+filters.__main__.py
+```python
+#-*-coding:utf-8-*-
+"""
+author  : zhengyuanchun
+data    : 2018-07-12
+note    : A series filters on HTML raw text
+"""
+import os
+import util
+import re
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument('config', help='A custom ')
+
+config = util.Config(default='config/data/filter.yaml').parse(parser)
+
+
+def filter1(sentense):
+    """
+    """
+    if config.re_html:
+        util.log('filtering html tags.')
+    for re_exp in config.re_html:
+        re_compile = re.compile(re_exp, re.I)
+        sentense = re_compile.sub('', sentense)
+    return sentense
+
+def filter2(sentence):
+    if config.re_entity:
+        util.log('replacing html entities with common entities.')
+    for k, v in config.re_entity:
+        sentence = sentence.replace(k, v)
+    return sentence
+
+if __name__ == '__main__':
+    filterFuncs = [
+        filter1,
+        filter2
+    ]
+    util.format(config)
+    with open(os.path.join(util.BASEDIR,config.raw_dir,config.html_file), encoding='utf8') as f:
+        lines = f.readlines()
+        for line in lines:
+            sentence = line.strip()
+            for filterFunc in filterFuncs:
+                sentence = filterFunc(sentence)
+                print(sentence)
+```
+
+default.yaml
 ```python
 name: default
 description: a default yaml file
@@ -48,7 +162,7 @@ util.py
 #-*-coding:utf-8-*-
 """
 author	: zhengyuanchun
-date	: 2018-07-10
+data	: 2018-07-10
 note	: A short test of yaml and parser test.
 """
 
@@ -119,6 +233,8 @@ class Config(object):
     def __init__(self, default=None):
         if default is None:
             self.defaultYaml = os.path.join(BASEDIR, 'config/default.yaml')
+        else:
+            self.defaultYaml = os.path.join(BASEDIR, default)
         self.__parser = None
         super(Config, self).__init__()
 
@@ -140,6 +256,7 @@ class Config(object):
             log('begin parse default yaml')
             config = AttrDict(yaml.safe_load(f))
 
+        config.custom_yaml = self.customYaml
         # read default yaml settings
         with open(self.defaultYaml, encoding="utf8") as f:
             log('begin parse custom yaml')
@@ -157,9 +274,13 @@ class Config(object):
         # if not set a log file
         if config.log_file:
             create_logger(os.path.join(BASEDIR,'log',config.log_file))
-
+        self.__config = config
         return config
 
+def format(config):
+    if isinstance(config, AttrDict):
+        for k, v in config.items():
+            print('  {:>20} : {}'.format(k, v))
 
 def create_logger(log_file=None, level=logging.INFO):
     """
@@ -199,7 +320,6 @@ def error(msg):
     log(msg, level=logging.ERROR)
 
 if __name__ == "__main__":
-    print(PYTHON_VERSION > '3.7')
     config = Config().parse(parser)
     for k, v in sorted(config.items(), key=lambda item:item[0]):
         log('  {:>20} : {}'.format(k, pformat(v)))
