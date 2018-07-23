@@ -1,4 +1,47 @@
 #-*-coding:utf-8-*-
+
+
+import jieba
+emoji = '#这是一个标签#你好[高兴]][[测试],'
+
+emoji_left, emoji_right = [], []
+emoji_find_left, emoji_find_right = False, False
+
+label_index = []
+
+for index, word in enumerate(emoji):
+	if word == '[':
+		if emoji_find_left:
+			del emoji_left[-1]
+			emoji_left.append(index)
+		else:
+			emoji_left.append(index)
+			emoji_find_left = True
+	elif word == ']' and emoji_find_left:
+		if emoji_find_right:
+			del emoji_right[-1]
+			emoji_right.append(index)
+		else:
+			emoji_right.append(index)
+			emoji_find_right = True
+	elif word == "#":
+		label_index.append(index)
+
+	if emoji_find_left and emoji_find_right:
+		emoji_find_left, emoji_find_right = False, False
+for (_left, _right) in zip(emoji_left, emoji_right):
+	print(emoji[_left:_right+1])
+
+for _index in range(0,len(label_index),2):
+	print(label_index[_index])
+	print(label_index[_index+1])
+	print(emoji[label_index[_index]:label_index[_index+1]+1])
+
+
+
+
+
+#-*-coding:utf-8-*-
 from collections import Counter
 class Corpus(object):
     """Pre Work: please make sure you have filter all corpus files.
