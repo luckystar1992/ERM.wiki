@@ -1,3 +1,5 @@
+http://www.cs.toronto.edu/~fidler/slides/2017/CSC2539/Kaustav_slides.pdf
+
 AAAI_2018_Emotional_Chatting_Machine_Emotioanl_Conversation_Generation_with_Internal_and_External_Memory.pdf
 
 ACL_2015_Neural_Responding_Mahine_for_Short_Text_Conversation.pdf
