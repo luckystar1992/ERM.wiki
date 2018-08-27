@@ -1,3 +1,4 @@
+http://img.blog.csdn.net/20171123205859021?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvd3oyMjg4MTkxNg==/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast
 http://ctan.math.utah.edu/ctan/tex-archive/macros/latex/contrib/beamer/doc/beameruserguide.pdf
 http://www.cs.toronto.edu/~fidler/slides/2017/CSC2539/Kaustav_slides.pdf
 
